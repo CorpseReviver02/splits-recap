@@ -2,7 +2,7 @@
 Usage: python make.py <project> [ridge coast topo] [--format carousel|story]
 Writes <project>/out/<style>_<format>/: set.html, strip.png, frames/01.png..09.png (1080 wide), preview.jpg.
 shortcut: renders with the Chrome CLI (no Playwright needed); seam checks are by eye unless Playwright is installed."""
-import importlib, json, os, subprocess, sys
+import tempfile, importlib, json, os, subprocess, sys
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -16,9 +16,12 @@ SCALE = 2.5
 def render(html_path, w, h):
     chrome = next(p for p in CHROMES if os.path.exists(p))
     png = os.path.join(os.path.dirname(html_path), "strip.png")
-    subprocess.run([chrome, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--allow-file-access-from-files",
-                    f"--force-device-scale-factor={SCALE}", f"--window-size={w},{h}", "--virtual-time-budget=5000",
-                    f"--screenshot={png}", "file:///" + html_path.replace("\\", "/")], check=True, capture_output=True)
+    # own profile: sharing the user's open Chrome profile can leave headless Chrome running after the screenshot
+    with tempfile.TemporaryDirectory() as prof:
+        subprocess.run([chrome, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--allow-file-access-from-files",
+                        f"--user-data-dir={prof}", "--no-first-run", "--no-default-browser-check",
+                        f"--force-device-scale-factor={SCALE}", f"--window-size={w},{h}", "--virtual-time-budget=5000",
+                        f"--screenshot={png}", "file:///" + html_path.replace("\\", "/")], check=True, capture_output=True, timeout=180)
     return png
 
 def make(proj, style, fmt):

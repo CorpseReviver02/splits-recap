@@ -68,7 +68,7 @@ def build(c):
     b = [pano, route(c, crest, "a", [(c.X(2, 250), c.X(2, 420))])]
     # 1-2 hook
     num, unit = n(T["dist"]), U["dist_word"] + "."
-    b.append(at(c, 1, 32, 34, f"Splits · {R['year']} vs {R['prev']}", "eb"))
+    b.append(at(c, 1, 32, 34, f"Splits · {R['year']} vs {R['prev']}" + (f" · to {R['through']}" if R.get('through') else ""), "eb"))
     b.append(at(c, 1, 26, 92, num, "big", f"font-size:{fit(num, 400, 146)}px"))
     b.append(at(c, 1, 32, 334, "Jan 1", "note"))
     b.append(at(c, 2, 14, 92, f"<i>{unit}</i>", "big", f"font-size:{fit(unit, 400, 146)}px"))
@@ -116,7 +116,7 @@ def build(c):
         b.append(at(c, c.N, 32, 40, f"Next:<br><em>{R['year'] + 1}</em>", "h"))
         b.append(at(c, c.N, 32, 150, f"<b>{R['goal'][:110]}</b>", "lead", "width:360px"))
     b.append(photo(c, "end", c.N, 236, 134, 168, 224, "frame", "Your finish line of the year: a race, a summit, the last day."))
-    b.append(at(c, c.N, 360, 366, "Dec 31", "note"))
+    b.append(at(c, c.N, 360, 366, R.get("through") or "Dec 31", "note"))
     b.append(at(c, c.N, 32, 236, types_block(c), "types", "width:190px"))
     clear = lambda l: not any(x0 - 130 < float(re.search(r"--x:(-?[\d.]+)px", l)[1]) < x1 + 10 for x0, y0, x1, y1 in c.rects + cards)
     b += [l for l in labels if clear(l)]  # peak names only where no photo or stat card sits

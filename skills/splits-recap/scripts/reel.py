@@ -49,7 +49,7 @@ def main(proj, style, remotion, stills=None):
     css = lambda k, d: (re.search(rf"--{k}:([^;}}]+)", html) or [None, d])[1].strip()
     route = dict(d=re.search(r'<path class="line" d="([^"]+)"', html)[1], w=c.W, h=c.FH, color=css("route", "oklch(0.70 0.19 45)"), case=css("case", "transparent"))
     props = dict(**LOOK[style], route=route, backdrop="backdrop.jpg", hook=hook, hookCropped=bool(cut), end=ph("end", "file", "end", (1200, 1600)),
-                 year=R["year"], prev=R["prev"], unitWord=U["dist_word"], unit=U["dist"], total=T["dist"], prevTotal=P["dist"], pct=pct(T["dist"], P["dist"]),
+                 year=R["year"], prev=R["prev"], through=R.get("through"), unitWord=U["dist_word"], unit=U["dist"], total=T["dist"], prevTotal=P["dist"], pct=pct(T["dist"], P["dist"]),
                  months={k: v for k, v in r["months"].items() if v[-1] >= 1}, cumCur=r["cum_cur"][::3], cumPrev=r["cum_prev"][::3], passed=passed,
                  efforts=rows, types=R.get("types", []),
                  closer=dict(title="Your year is a route too" if share else f"Next: {R['year'] + 1}",

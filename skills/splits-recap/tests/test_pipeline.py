@@ -62,4 +62,9 @@ if __name__ == "__main__":
         assert "Past 2024" in html or "% of 2024" in html, f"{st}: race slide missing"
         assert R["types"] and R["types"][0]["label"] in html, f"{st}: type labels missing"
         assert "Disc golf" not in html and "miles" not in html, f"{st}: leaked the author's data or units"
+    # year to date: both years cut at Jun 30
+    json.dump({"year": 2025, "closer": "goal", "through": "2025-06-30"}, open(os.path.join(D, "config.json"), "w"))
+    run(os.path.join(S, "aggregate.py"), TMP); Y = json.load(open(os.path.join(D, "recap.json")))
+    assert Y["through"] == "Jun 30" and len(Y["race"]["cum_cur"]) == 181 and Y["totals"]["cur"]["weeks"] == 27, (Y["through"], Y["totals"]["cur"])
+    assert Y["totals"]["cur"]["dist"] < R["totals"]["cur"]["dist"] * .6, "year-to-date total not cut"
     print("PASS: metric cyclist ->", R["top"], "efforts", R["effort_sport"], "| frames in", TMP)

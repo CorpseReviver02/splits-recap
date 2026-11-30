@@ -56,7 +56,9 @@ def vague_report(acts, smap):
 
 def iso_weeks(y): return dt.date(y, 12, 28).isocalendar()[1]
 
-def year_stats(acts, y, U):
+def end_of(y, md): return dt.date(y, *map(int, md.split("-"))) if md else dt.date(y, 12, 31)
+
+def year_stats(acts, y, U, md=None):
     A = [a for a in acts if a["start"][:4] == str(y)]
     fam = collections.defaultdict(lambda: dict(n=0, h=0.0, dist=0.0, elev=0.0))
     for a in A:
@@ -65,19 +67,21 @@ def year_stats(acts, y, U):
     wk = {dt.date.fromisoformat(a["start"][:10]).isocalendar()[:2] for a in A}
     return A, dict(activities=len(A), days=len({a["start"][:10] for a in A}), h=sum(a["moving"] for a in A) / 3600,
                    dist=sum(a["dist"] for a in A) / U["kd"], elev=sum(a["elev"] for a in A) / U["ke"],
-                   kudos=sum(a["kudos"] for a in A), weeks_active=sum(1 for w in wk if w[0] == y), weeks=iso_weeks(y)), dict(fam)
+                   kudos=sum(a["kudos"] for a in A), weeks_active=sum(1 for w in wk if w[0] == y),
+                   weeks=end_of(y, md).isocalendar()[1] if md else iso_weeks(y), span=end_of(y, md).timetuple().tm_yday), dict(fam)
 
 def sport_card(acts, name, metric, U, lifts=None):
     """Four checkable numbers for a sport's slide that its headline and bar don't already show.
     Lift: the athlete's lift PRs when there are any (Strava exercise sets, or config "lifts"); never made up."""
     if not acts: return []
     days = len({a["start"][:10] for a in acts}); h = sum(a["moving"] for a in acts) / 3600
-    if name == "Lift" and lifts:  # fewer than 4 PRs: the last cell is total hours lifted (days lifted repeats the session count above it)
-        return [dict(v=l["value"], k=l["lift"]) for l in lifts[:4]] + [dict(v=f"{round(h)} hrs", k="lifted")][:max(0, 4 - len(lifts))]
-    elev = sum(a["elev"] for a in acts) / U["ke"]; dist = sum(a["dist"] for a in acts) / U["kd"]
     def mins(m): return f"{round(m)} min"
     mon = collections.Counter(a["start"][5:7] for a in acts).most_common(1)[0][0]
     busiest = dict(v=f"{dt.date(2000, int(mon), 1):%b}", k="top month")
+    if name == "Lift" and lifts:  # fewer than 4 PRs: fill with hours lifted, top month, longest session (days lifted repeats the session count above it)
+        fill = [dict(v=f"{round(h)} hrs", k="lifted"), busiest, dict(v=mins(max(a["moving"] for a in acts) / 60), k="longest session")]
+        return [dict(v=l["value"], k=l["lift"]) for l in lifts[:4]] + fill[:max(0, 4 - len(lifts))]
+    elev = sum(a["elev"] for a in acts) / U["ke"]; dist = sum(a["dist"] for a in acts) / U["kd"]
     D = dict(v=f"{days}", k="days active"); T = dict(v=f"{round(h)} hrs", k="moving time")
     if metric == "dist":
         lo = max(a["dist"] for a in acts) / U["kd"]
@@ -85,7 +89,8 @@ def sport_card(acts, name, metric, U, lifts=None):
         L = dict(v=(f"{lo:.1f}" if lo < 100 else f"{round(lo)}") + f" {U['dist']}", k=f"longest {one.get(TELL.get(name, ('', '', '', 'session'))[3], 'session')}")
         third = dict(v=f"{round(elev):,}", k=f"{U['elev']} climbed") if elev >= 100 else busiest
         m = sum(a["dist"] for a in acts); s_ = sum(a["moving"] for a in acts)  # headline already counts the sessions, so pace replaces days active
-        if name == "Bike": P = dict(v=f"{m / U['kd'] / (s_ / 3600):.1f}", k=f"{'mph' if U['dist'] == 'mi' else 'km/h'} average")
+        if not m or not s_: P = D  # no distance or time logged: fall back to days active
+        elif name == "Bike": P = dict(v=f"{m / U['kd'] / (s_ / 3600):.1f}", k=f"{'mph' if U['dist'] == 'mi' else 'km/h'} average")
         else:
             per, lab = ((91.44, "100 yd") if U["dist"] == "mi" else (100, "100 m")) if name == "Swim" else (U["kd"], "mile" if U["dist"] == "mi" else "km")
             sec = round(s_ / (m / per)); P = dict(v=f"{sec // 60}:{sec % 60:02d}", k=f"per {lab}")  # unit in the label keeps the value as narrow as its neighbours
@@ -108,10 +113,10 @@ def decode1(s):
         out.append((~(r >> 1) if r & 1 else r >> 1) / 1e5)
     return out
 
-def race_data(acts, cur, prev, U, names):
+def race_data(acts, cur, prev, U, names, md=None):
     """The year as a race: cumulative distance per day (this year vs last) and cumulative hours per month for the top sports."""
     def cum(y):
-        days = (dt.date(y, 12, 31) - dt.date(y, 1, 1)).days + 1; per = [0.0] * days
+        days = (end_of(y, md) - dt.date(y, 1, 1)).days + 1; per = [0.0] * days
         for a in acts:
             if a["start"][:4] == str(y):  # every activity, like the year totals
                 per[(dt.date.fromisoformat(a["start"][:10]) - dt.date(y, 1, 1)).days] += a["dist"] / U["kd"]
@@ -153,9 +158,11 @@ def main(proj):
     if vr:
         print(json.dumps(vr, indent=1)); print("ASK: name each type above (and the unit you count it in), save data/sport_map.json, rerun.")
         sys.exit(3)
+    md = (cfg.get("through") or "")[5:10] or None  # "2026-11-29": year to date, both years cut at the same day
+    if md: acts = [a for a in acts if a["start"][5:10] <= md]
     cur = int(cfg.get("year") or max(a["start"][:4] for a in acts)); prev = cur - 1
-    A, tc, fc = year_stats(acts, cur, U)
-    _, tp, fp = year_stats(acts, prev, U)
+    A, tc, fc = year_stats(acts, cur, U, md)
+    _, tp, fp = year_stats(acts, prev, U, md)
     lifts = jload(proj, "lifts.json") or cfg.get("lifts")  # [{"lift": "Deadlift", "value": "315 lb"}]: from Strava sets, else typed in
     sports = []
     for name, d in sorted(fc.items(), key=lambda kv: -kv[1]["h"]):
@@ -202,7 +209,8 @@ def main(proj):
                  types=pick(traits(dict(A=A, tc=tc, tp=tp, U=U, prev=prev, sports=sports, added=added, streak=streak.get("length"),
                                         efforts=efforts_for(eff_sport, raw, cur, prev) if eff_sport else [], multi_days=len(multi),
                                         places=len({(round(decode1(a["poly"])[0]), round(decode1(a["poly"])[1])) for a in A if a["poly"] and a["sport"] not in VIRTUAL}))), 3),  # ~100 km regions, virtual worlds excluded
-                 race=race_data(acts, cur, prev, U, [x["name"] for x in sports if x["h"] >= 1][:6]))
+                 race=race_data(acts, cur, prev, U, [x["name"] for x in sports if x["h"] >= 1][:6], md),
+                 through=f"{end_of(cur, md):%b} {end_of(cur, md).day}" if md else None)
     json.dump(recap, open(os.path.join(proj, "data", "recap.json"), "w"), indent=1)
     print(f"{cur} vs {prev}: {tc['dist']:,.0f} vs {tp['dist']:,.0f} {U['dist']}; top {recap['top']}; efforts: {eff_sport}; "
           f"{len(hl)} highlights; added {[a['name'] for a in added]}; {len(heat)} routes for the heatmap")

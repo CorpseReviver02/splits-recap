@@ -63,7 +63,7 @@ def race_chart(c, w, h, ink, ghost, dot, font):
     r = c.R["race"]; cur, prev = r["cum_cur"], r["cum_prev"]; top = max(cur[-1], prev[-1], 1)
     X = lambda i, n: 6 + i / (n - 1) * (w - 70); Y = lambda v: 8 + (1 - v / top) * (h - 34)
     line = lambda arr: "M" + " L".join(f"{X(i, len(arr)):.1f},{Y(v):.1f}" for i, v in list(enumerate(arr))[::3] + [(len(arr) - 1, arr[-1])])
-    mon = "".join(f'<text x="{X(dt.date(c.R["year"], m, 1).timetuple().tm_yday - 1, len(cur)):.0f}" y="{h - 4}">{"JFMAMJJASOND"[m - 1]}</text>' for m in range(1, 13))
+    mon = "".join(f'<text x="{X(dt.date(c.R["year"], m, 1).timetuple().tm_yday - 1, len(cur)):.0f}" y="{h - 4}">{"JFMAMJJASOND"[m - 1]}</text>' for m in range(1, 13) if dt.date(c.R["year"], m, 1).timetuple().tm_yday <= len(cur))
     u = c.U["dist"]; mark = ""
     if r.get("passed"):
         i = r["passed"]["day"]; mark = (f'<line x1="{X(i, len(cur)):.1f}" y1="{Y(prev[-1]):.1f}" x2="{w - 64}" y2="{Y(prev[-1]):.1f}" stroke="{ghost}" stroke-width="1"/>'
@@ -77,10 +77,11 @@ def race_words(c):
     """(headline bits, lead) for the race slide: when this year passed last year's whole total, or how close it came."""
     r = c.R["race"]; R = c.R
     if r.get("passed"):
-        d = dt.date.fromisoformat(r["passed"]["date"]); left = (dt.date(R["year"], 12, 31) - d).days
-        return (f"Past {R['prev']}", f"by {d:%b} {d.day}"), f"{R['prev']}’s whole year: {n(r['cum_prev'][-1])} {c.U['dist_word']}. {R['year']} passed it on {d:%B} {d.day}, with {left} days to go."
+        d = dt.date.fromisoformat(r["passed"]["date"]); left = len(r["cum_cur"]) - 1 - r["passed"]["day"]
+        whole = f"{R['prev']} through {R['through']}" if R.get("through") else f"{R['prev']}’s whole year"
+        return (f"Past {R['prev']}", f"by {d:%b} {d.day}"), f"{whole}: {n(r['cum_prev'][-1])} {c.U['dist_word']}. {R['year']} passed it on {d:%B} {d.day}, with {left} days {'to spare' if R.get('through') else 'to go'}."
     p = round(r["cum_cur"][-1] / max(r["cum_prev"][-1], 1) * 100)
-    return (f"{p}% of {R['prev']}", "and counting"), f"{n(r['cum_cur'][-1])} of {R['prev']}’s {n(r['cum_prev'][-1])} {c.U['dist_word']}."
+    return (f"{p}% of {R['prev']}", "and counting"), f"{n(r['cum_cur'][-1])} of {R['prev']}’s {n(r['cum_prev'][-1])} {c.U['dist_word']}" + (f" through {R['through']}." if R.get("through") else ".")
 
 def types_block(c, k=2):
     """The athlete-type labels with the number behind each."""

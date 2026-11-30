@@ -7,7 +7,7 @@ export type ReelProps = {
   colors: { bg: string; ink: string; ink2: string; accent: string; ghost: string; panel: string };
   fonts: { num: string; sans: string; numWeight: number; caps: boolean };
   backdrop: string; route?: { d: string; w: number; h: number; color: string; case: string }; hook?: string | null; hookCropped?: boolean; end?: string | null;
-  year: number; prev: number; unitWord: string; unit: string; total: number; prevTotal: number; pct: string;
+  year: number; prev: number; through?: string | null; unitWord: string; unit: string; total: number; prevTotal: number; pct: string;
   months: Record<string, number[]>; cumCur: number[]; cumPrev: number[]; passed?: { day: number; label: string } | null;
   efforts: { label: string; value: string; delta: string; before: string }[];
   types: { label: string; evidence: string }[];
@@ -73,7 +73,7 @@ const Hook: React.FC<SP> = ({ p, num, sans }) => {
   const v = interpolate(f, [8, 60], [0, p.total], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.out(Easing.cubic) });
   const up = spring({ frame: f - 20, fps, config: { damping: 18 } });
   return (<>
-    <div style={{ ...sans, fontSize: 38 }}>Splits · {p.year} vs {p.prev}</div>
+    <div style={{ ...sans, fontSize: 38 }}>Splits · {p.year} vs {p.prev}{p.through ? ` · to ${p.through}` : ""}</div>
     <div style={{ ...num, fontSize: 250, marginTop: 30 }}>{fmt(v)}</div>
     <div style={{ ...num, fontSize: 150, marginTop: 6 }}>{p.unitWord}.</div>
     <div style={{ ...sans, marginTop: 40, opacity: interpolate(f, [55, 70], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) }}>

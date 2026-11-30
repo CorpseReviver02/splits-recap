@@ -75,7 +75,10 @@ def build(c):
             b.append(at(c, f, 32, 40, "Year highs", "h"))
             b.append(at(c, f, 32, 96, "".join(f"<div><b>{h['big']}</b>{h['small']}</div>" for h in R["highlights"][:3]), "firsts"))
     # 8 highs (4 max) incl. the added sports
-    extra = [dict(big=f"{a['n']} {added_word(a)}", small=f"none in {R['prev']}") for a in R["added"][:1]]
+    extra = [dict(big=f"{a['n']}", small=f"{added_word(a)}, none in {R['prev']}") for a in R["added"][:1]]
+    sp = [a for a in R["added"] if not a["name"].endswith(" day")]
+    if extra and R["added"][0]["n"] < 3 and len(sp) >= 2:  # one-off tries read better as a count than as "1 pickleball"
+        extra = [dict(big=f"{len(sp)} new sports", small=", ".join(a["name"].lower() for a in sp[:4]))]
     b.append(at(c, 8, 32, 40, "Year highs", "h"))
     b.append(at(c, 8, 32, 96, "".join(f"<div><b>{h['big']}</b>{h['small']}</div>" for h in (R["highlights"] + extra)[:4]), "firsts"))
     # 9 the race

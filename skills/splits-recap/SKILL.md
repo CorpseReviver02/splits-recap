@@ -32,7 +32,7 @@ Project folder: `projects/<YYYY> Splits Recap/` (inside a video project) or any 
    - the closer: their next goal (pre-filled from the profile's training focus) or "make your own";
    - the backdrop for ridge and coast: their own mountains, coast or city (step 6), or their own panorama.
 
-   Save the answers in `$P/data/config.json`: `{"year": 2025, "closer": "goal"|"share", "ask": "Link in bio." (the closer's call to action; match the caption's ask), "goal": "...", "units": "imperial"|"metric", "backdrop": {"image": "media/pano.jpg"}}`.
+   Save the answers in `$P/data/config.json`: `{"year": 2025, "closer": "goal"|"share", "ask": "Link in bio." (the closer's call to action; match the caption's ask), "goal": "...", "units": "imperial"|"metric", "through": "2026-11-29" (optional: year to date, both years cut at that day), "backdrop": {"image": "media/pano.jpg"}}`.
 3. **Pull activities** for the year and the year before. Use `list_activities` with `range_start`/`range_end`, `ordering: StartDateLocalAsc`, `first: 100`, `include_polyline: true` and `include_tags: true`, and page with `after` until `has_next_page` is false.
    - Large pages are saved to a file by the harness. Copy each one into `$P/data/pages/`.
    - A page that comes back inline: save it verbatim with Write as `$P/data/pages/<year>_<n>.json`. Never retype it.

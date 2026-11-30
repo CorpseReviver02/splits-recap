@@ -27,7 +27,7 @@ def traits(x):
     add("every_week", "steady", 2 if wa >= wk else (wa / wk) / .92, ["Rarely skips a week", "Every single week"], f"{wa} of {wk} weeks active")
     st = x.get("streak") or 0
     if st >= 104: add("streak", "steady", 2.5, [f"{st // 52} years without a missed week"], f"{st}-week streak")
-    d = tc["days"]; add("days", "freq", d / 200, ["Most days of the year", "Almost every day"], f"active {d} of 365 days")
+    d, sp = tc["days"], tc.get("span", 365); add("days", "freq", d / (200 * sp / 365), ["Most days of the year", "Almost every day"], f"active {d} of {sp} days")
     per_wk = len(A) / max(wk, 1); add("freq", "freq", per_wk / 6, ["Almost daily", "Twice-a-day weeks"], f"{per_wk:.1f} sessions a week")
     # trend
     if tp["h"] > 0:
