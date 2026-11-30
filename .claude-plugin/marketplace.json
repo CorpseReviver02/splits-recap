@@ -1,0 +1,14 @@
+{
+  "name": "splits-recap",
+  "owner": { "name": "CorpseReviver02" },
+  "metadata": { "description": "Turn your own Strava year into an Instagram carousel", "version": "1.0.0" },
+  "plugins": [
+    {
+      "name": "splits-recap",
+      "description": "A year-in-review carousel, Story frames and reel from your own Strava data, in three styles",
+      "source": "./",
+      "strict": false,
+      "skills": ["./skills/splits-recap"]
+    }
+  ]
+}

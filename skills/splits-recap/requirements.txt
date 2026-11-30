@@ -1,0 +1,5 @@
+numpy
+pillow
+pillow-heif
+playwright
+rembg[cpu]
