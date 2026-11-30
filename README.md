@@ -4,7 +4,7 @@
 
 A Claude skill that turns your Strava year into an Instagram carousel. It compares this year with last and gives your top sports, best efforts, streak and photos their own slides, with one orange route line running through all of them.
 
-I built it for my own 2025 recap, then made it work with anyone's Strava.
+I built it for my own recap, then made it work with anyone's Strava.
 
 <p align="center">
 <img src=".github/assets/ridge.jpg" width="100%" alt="Ridge style: total distance in giant serif type over a night mountain skyline, then the year's totals">
@@ -34,7 +34,7 @@ Or copy `skills/splits-recap` into `~/.claude/skills/`.
 Connect Strava in Claude, start a new session and ask:
 
 ```text
-/splits-recap make my 2026 recap
+/splits-recap make my recap
 ```
 
 Claude pulls your data, asks a few short questions (which year, which styles, what goes on the last slide), then renders the carousel. You choose the photos and the crops. Nothing gets posted for you.

@@ -26,7 +26,7 @@ For the reel, install Node 20+. The first reel installs Remotion into `reel/proj
 ## Try it
 
 ```text
-/splits-recap make my 2025 recap
+/splits-recap make my recap
 /splits-recap just the ridge style, metric units
 /splits-recap add my photos from ./media and show me the crops
 ```

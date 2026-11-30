@@ -11,7 +11,7 @@ Ten slides at 1080 × 1350 (plus 1080 × 1920 Story frames and an optional reel)
 |---|---|---|---|
 | `ridge` | dark editorial, serif numbers | total distance in giant type across the seam | a mountain skyline from real elevation data |
 | `coast` | saturated sea and sand, condensed caps | the week strip, "52 weeks. Not one missed." | a real shoreline |
-| `topo` | light survey map | "How far did 2025 go?", answered by their heatmap | contour lines and their routes |
+| `topo` | light survey map | "How far did <year> go?", answered by their heatmap | contour lines and their routes |
 
 Every style shows: totals with ghost bars (last year as a faint bar behind this year), the top 3 sports by time, each with a photo, a sport tape (its icon and name, repeated) and a four-number card (pace or speed, moving time, climbing, longest; lift PRs and hours lifted for Lift), a best-efforts table for running or cycling, the streak or year highs, and a closer.
 
