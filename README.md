@@ -34,7 +34,7 @@ Or copy `skills/splits-recap` into `~/.claude/skills/`.
 Connect Strava in Claude, start a new session and ask:
 
 ```text
-/splits-recap make my 2025 recap
+/splits-recap make my 2026 recap
 ```
 
 Claude pulls your data, asks a few short questions (which year, which styles, what goes on the last slide), then renders the carousel. You choose the photos and the crops. Nothing gets posted for you.
